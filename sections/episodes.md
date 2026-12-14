@@ -80,7 +80,7 @@ Field notes
 - `published_at` — include a timezone offset (for example `2026-09-12T09:00:00-04:00`). Without an offset, the podcast timezone is used.
 - `episode_type` — `full`, `trailer`, or `bonus`.
 - `inactive_at` — set when an episode is removed from the active library. It is not the same as unpublishing; use `"private": true` to unpublish.
-- `explicit` — on update, an omitted or blank value is treated as `false`.
+- `explicit` — when uploading a video thumbnail, omit this field to keep its current value. Other updates treat an omitted value as `false`. An explicitly blank value is always treated as `false`.
 - `media_type` — `"audio"` or `"video"`.
 - `video_thumbnail_url` — for video episodes, a direct `https://storage.buzzsprout.com/...` URL for the 16:9 poster when available; otherwise `null`. Distinct from `artwork_url`, which is the square cover art.
 
@@ -109,7 +109,30 @@ Media and artwork
 
 Prefer [Upload audio or video](uploads.md) to attach or replace media. Create the episode first, then start → PUT → complete; without **complete**, the episode has no media.
 
-List and show expose `media_type` and, for video episodes, optional `video_thumbnail_url` (16:9 poster). Square `artwork_url` is unchanged. Episode JSON does not currently include a playable video stream URL.
+Episode JSON does not currently include a playable video stream URL.
+
+### Set or replace a video thumbnail
+
+On an existing video episode, including one scheduled for publication, send the image as the multipart field `video_thumbnail_file`. The first upload sets a custom poster. Upload another image with the same request to replace it. Square episode cover art uses the separate `artwork_file` or `artwork_url` field.
+
+Upload a JPEG, PNG, GIF, or WebP file between 100 and 15,000,000 bytes, inclusive. Buzzsprout resizes and crops the image to fill a 1920 × 1080 poster. Choose a 16:9 image to avoid cropping.
+
+```bash
+curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json" \
+  -F "video_thumbnail_file=@poster.jpg"
+```
+
+A successful update returns `200 OK`. To verify the upload, fetch the episode again and check the read-only `video_thumbnail_url`. It can be `null` until the video and its poster finish processing.
+
+```bash
+curl -sS "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json"
+```
 
 ### Deprecated audio fields
 
