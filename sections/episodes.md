@@ -71,7 +71,7 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
 
 When `published_at` is omitted, the episode is private by default and `published_at` is set to the start of the current hour in the podcast's timezone. A future `published_at` with `"private": false` schedules publication.
 
-Accepted write fields: `title`, `description`, `artist`, `tags`, `published_at`, `season_number`, `episode_number`, `episode_type`, `explicit`, `private`, and `custom_url`. For artwork, send `artwork_url`, or an `artwork_file` in a multipart request.
+Accepted write fields: `title`, `description`, `artist`, `tags`, `published_at`, `season_number`, `episode_number`, `episode_type`, `explicit`, `private`, and `custom_url`. For a square cover, send `artwork_url` or the multipart field `artwork_file`. To include a landscape poster, send `video_thumbnail_file` in the same multipart request.
 
 Field notes
 -----------
@@ -80,7 +80,7 @@ Field notes
 - `published_at` — include a timezone offset (for example `2026-09-12T09:00:00-04:00`). Without an offset, the podcast timezone is used.
 - `episode_type` — `full`, `trailer`, or `bonus`.
 - `inactive_at` — set when an episode is removed from the active library. It is not the same as unpublishing; use `"private": true` to unpublish.
-- `explicit` — on update, an omitted or blank value is treated as `false`.
+- `explicit` — when updating a video thumbnail, omit this field to keep its current value. Other updates treat an omitted value as `false`. An explicitly blank value is always treated as `false`.
 - `media_type` — `"audio"` or `"video"`.
 - `video_thumbnail_url` — for video episodes, a direct `https://storage.buzzsprout.com/...` URL for the 16:9 poster when available; otherwise `null`. Distinct from `artwork_url`, which is the square cover art.
 
@@ -109,7 +109,44 @@ Media and artwork
 
 Prefer [Upload audio or video](uploads.md) to attach or replace media. Create the episode first, then start → PUT → complete; without **complete**, the episode has no media.
 
-List and show expose `media_type` and, for video episodes, optional `video_thumbnail_url` (16:9 poster). Square `artwork_url` is unchanged. Episode JSON does not currently include a playable video stream URL.
+Episode JSON does not currently include a playable video stream URL.
+
+### Set or replace a video thumbnail
+
+On a plan that supports video, use the multipart field `video_thumbnail_file` to set the 16:9 poster when creating an episode. You can send the square cover in the same request.
+
+```bash
+curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json" \
+  -F "title=Season premiere" \
+  -F "artwork_file=@square-cover.jpg" \
+  -F "video_thumbnail_file=@poster.jpg"
+```
+
+Creation returns `201 Created`. Use the returned episode ID to [upload the video](uploads.md). Buzzsprout keeps your poster when encoding the video. If you upload audio instead, Buzzsprout discards the unused poster.
+
+Upload a JPEG, PNG, GIF, or WebP file between 100 and 15,000,000 bytes, inclusive. Buzzsprout resizes and crops the image to fill a 1920 × 1080 poster. Choose a 16:9 image to avoid cropping.
+
+To set or replace the poster later, send the same field on PATCH. You can do this before uploading the video or while the episode is scheduled for release. You can leave out the square cover.
+
+```bash
+curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json" \
+  -F "video_thumbnail_file=@poster.jpg"
+```
+
+A successful update returns `200 OK`. To verify the upload, fetch the episode again and check the read-only `video_thumbnail_url`. It can be `null` until the video and its poster finish processing.
+
+```bash
+curl -sS "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json"
+```
 
 ### Deprecated audio fields
 
