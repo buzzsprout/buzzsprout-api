@@ -6,7 +6,7 @@ Mid-roll timestamps on processed [episode](episodes.md) audio. Returns `422` wit
 * `GET /api/:podcast_id/episodes/:episode_id/insertion_points`
 * `POST /api/:podcast_id/episodes/:episode_id/insertion_points` with `{ "timestamp": "00:15:00" }` or `{ "seconds": 900 }`. Omitting both returns `422` with `param: "seconds"`.
 * `PATCH /api/:podcast_id/episodes/:episode_id/insertion_points/:id`. Omitting `seconds` / `timestamp` leaves the existing time unchanged.
-* `DELETE /api/:podcast_id/episodes/:episode_id/insertion_points/:id` — returns `204 No Content`.
+* `DELETE /api/:podcast_id/episodes/:episode_id/insertion_points/:id` returns `204 No Content`.
 
 ```bash
 curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID/insertion_points" \
@@ -26,9 +26,9 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID/
 }
 ```
 
-List returns an array of the same objects, ordered by `seconds`. New and updated insertion points default to `eligible: true`; include `{ "eligible": false }` on an update when that state must be preserved.
+List returns an array of the same objects, ordered by `seconds`. `eligible` defaults to `true` on create. A PATCH that leaves out `eligible` also sets it back to `true`. To keep a point ineligible, send `"eligible": false` on every update.
 
-Manual placements must sit after the first 20% of the episode, before the last 20%, and at least six minutes apart.
+Manual placements must sit after the first 20% of the episode, before the last 20%, and at least six minutes apart. A placement that breaks these rules returns `422` with `code: "invalid"`, `param: "base"`, and a message such as `Start time must be at least 6 minutes apart from other placements`.
 
 Errors
 ------
@@ -44,3 +44,5 @@ Errors
 ```
 
 Missing `seconds` / `timestamp` on create returns `code: "invalid"` with `param: "seconds"`.
+
+If the podcast's subscription is suspended, POST, PATCH, and DELETE return `403` with `{ "error": { "code": "suspended", "message": "This podcast's subscription is suspended", "param": null } }`. GET still works.

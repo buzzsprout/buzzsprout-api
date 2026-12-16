@@ -31,11 +31,15 @@ Both return the episode representation. The list endpoint returns an array.
   "media_type": "audio",
   "video_thumbnail_url": null,
   "description": "",
+  "summary": null,
   "artist": "Muffin Man",
   "tags": "",
   "published_at": "2026-09-12T03:00:00.000-04:00",
   "duration": 1236,
+  "hq": false,
+  "magic_mastering": false,
   "guid": "Buzzsprout788881",
+  "inactive_at": null,
   "custom_url": null,
   "episode_number": 5,
   "season_number": 2,
@@ -51,6 +55,7 @@ Create
 
 - `POST /api/:podcast_id/episodes`
 - Returns `201 Created` with the episode.
+- Returns `400` with `{ "base": ["Unable to upload new episodes to this subscription."] }` when the subscription is suspended, or has no upload time left and its plan doesn't allow overage. This applies even when you send no media.
 
 ```bash
 curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
@@ -69,20 +74,20 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
   }'
 ```
 
-When `published_at` is omitted, the episode is private by default and `published_at` is set to the start of the current hour in the podcast's timezone. A future `published_at` with `"private": false` schedules publication.
+When `published_at` is omitted, the episode is private by default and `published_at` is set to the start of the current hour in the podcast's timezone. A future `published_at` with `"private": false` schedules publication. If you send `published_at` without `private`, the episode is public and goes live at that time once its media is processed. Send `"private": true` to keep it as a draft.
 
-Accepted write fields: `title`, `description`, `artist`, `tags`, `published_at`, `season_number`, `episode_number`, `episode_type`, `explicit`, `private`, and `custom_url`. For a square cover, send `artwork_url` or the multipart field `artwork_file`. To include a landscape poster, send `video_thumbnail_file` in the same multipart request.
+Accepted write fields: `title`, `description`, `artist`, `tags`, `published_at`, `season_number`, `episode_number`, `episode_type`, `explicit`, `private`, `custom_url`, and `summary`. For a square cover, send `artwork_url` or the multipart field `artwork_file`. To include a landscape poster, send `video_thumbnail_file` in the same multipart request.
 
 Field notes
 -----------
 
-- `tags` — comma-separated string, not a JSON array (for example `"news,interview"`).
-- `published_at` — include a timezone offset (for example `2026-09-12T09:00:00-04:00`). Without an offset, the podcast timezone is used.
-- `episode_type` — `full`, `trailer`, or `bonus`.
-- `inactive_at` — set when an episode is removed from the active library. It is not the same as unpublishing; use `"private": true` to unpublish.
-- `explicit` — when updating a video thumbnail, omit this field to keep its current value. Other updates treat an omitted value as `false`. An explicitly blank value is always treated as `false`.
-- `media_type` — `"audio"` or `"video"`.
-- `video_thumbnail_url` — for video episodes, a direct `https://storage.buzzsprout.com/...` URL for the 16:9 poster when available; otherwise `null`. Distinct from `artwork_url`, which is the square cover art.
+- `tags`: comma-separated string, not a JSON array (for example `"news,interview"`).
+- `published_at`: include a timezone offset (for example `2026-09-12T09:00:00-04:00`). Without an offset, the time is read as US Eastern time, not the podcast's timezone. Always send an offset.
+- `episode_type`: `full`, `trailer`, or `bonus`.
+- `inactive_at`: set when an episode is removed from the active library. It is not the same as unpublishing; use `"private": true` to unpublish.
+- `explicit`: defaults to `false` on create. On update, leave it out to keep the current value. A blank value is treated as `false`.
+- `media_type`: `"audio"` or `"video"`.
+- `video_thumbnail_url`: for video episodes, a direct `https://storage.buzzsprout.com/...` URL for the 16:9 poster when available; otherwise `null`. Distinct from `artwork_url`, which is the square cover art.
 
 Update or unpublish
 -------------------
@@ -155,4 +160,6 @@ curl -sS "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
 Errors
 ------
 
-Episode create and update use a legacy error format: validation failures are field hashes (HTTP `400`), while bad credentials and inaccessible podcasts are plain-text bodies. Newer resources elsewhere in the API use `{ "error": { "code", "message", "param" } }`.
+Episode endpoints use a legacy error format: validation failures are field hashes (HTTP `400`), a bad API token returns the JSON string `"Bad credentials"` with `401`, and an inaccessible podcast returns the JSON string `"User doesn't have access"` with `403`. Newer resources elsewhere in the API use `{ "error": { "code", "message", "param" } }`.
+
+If the podcast's subscription is suspended, updates return `403` with `{ "error": { "code": "suspended", "message": "This podcast's subscription is suspended", "param": null } }`. Reads still work.

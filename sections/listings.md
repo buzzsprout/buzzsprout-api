@@ -8,7 +8,25 @@ List directories
 
 * `GET /api/:podcast_id/listings`
 
-`status` is one of `listed`, `submitted`, `unlisted`, or `failed`. Pandora is omitted. Unlisted directories that have never been submitted have `id: null`.
+Pandora is omitted. Unlisted directories that have never been submitted have `id: null`.
+
+`status` is one of:
+
+| Status | Meaning |
+| --- | --- |
+| `listed` | Buzzsprout has the link to the show in that directory. `url` is the link. |
+| `submitted` | Buzzsprout sent, or is sending, the RSS feed to the directory and is waiting for a link. |
+| `failed` | Buzzsprout still has no link 7 days after the submission. The directory may have rejected the show, or may not have listed it yet, and Buzzsprout doesn't record a reason. The status changes to `listed` if a link arrives later. |
+| `unlisted` | The show hasn't been submitted to this directory. |
+
+Some apps get their listing from another directory instead of from a submission:
+
+* Overcast, Castro, Castbox, and Goodpods follow Apple Podcasts. Submitting to Apple Podcasts marks them `submitted`, and they become `listed` when Apple Podcasts lists the show.
+* TrueFans follows Podcast Index in the same way.
+
+Don't submit these apps directly. Their status reflects the directory they follow.
+
+YouTube can't be submitted through the API. Set it up from the **Directories** page in Buzzsprout, where video plans connect a YouTube channel. Like any other row, YouTube shows `listed` once Buzzsprout has the show's YouTube link.
 
 ```json
 [
@@ -32,8 +50,10 @@ List directories
 Submit all
 ----------
 
-* `POST /api/:podcast_id/listings/submit_all` — **admin or owner only**.
-* Submits every remaining one-click directory that is not already listed or submitted. Directories that require a manual process are left alone; GET listings again later to see `listed` or `failed`.
+* `POST /api/:podcast_id/listings/submit_all`: **admin or owner only**.
+* Submits every remaining one-click directory that has no listing yet (any status). Apps that follow another directory, YouTube, and directories that need a manual process are left alone. GET listings again later to see `listed` or `failed`.
+* There is no way to pick directories: the request submits all of them.
+* This includes Amazon Music and iHeartRadio. Submitting to them means accepting their terms, so make sure the podcaster agrees before calling this endpoint.
 * Returns `202 Accepted` and the listings array (same shape as GET).
 
 ```bash
@@ -59,3 +79,5 @@ If the authenticated user's email is unverified, or the podcast lacks a publishe
 ```
 
 Editors who attempt submit receive `403` with `code: "forbidden"`.
+
+If the podcast's subscription is suspended, submit returns `403` with `code: "suspended"`. See [Request and response format](../README.md#request-and-response-format).

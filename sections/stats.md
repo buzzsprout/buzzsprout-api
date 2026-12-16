@@ -5,6 +5,8 @@ Download activity for one podcast-local calendar date. Use the podcast endpoint 
 
 `date` is required and must be `YYYY-MM-DD`. It uses the podcast-local date, not the download's UTC timestamp. Invalid or missing dates return `422` with `param: "date"`.
 
+Each download's podcast-local date is set when Buzzsprout records it, using the podcast's time zone at that moment. Changing the podcast's `timezone` affects only downloads recorded afterward. Earlier downloads keep the dates they were given.
+
 Podcast downloads
 -----------------
 

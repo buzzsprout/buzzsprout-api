@@ -3,7 +3,11 @@ Team
 
 Team members are people with Buzzsprout login access to this podcast. This is not the same as [contributors](contributors.md), which are on-show credits (Host, Guest, and so on).
 
-All team endpoints require **admin or owner**. Editors receive `403` with `code: "forbidden"`.
+All team endpoints need:
+
+* **An API token.** Send the token from **Profile → API** in the `Authorization: Token token=...` header. Team endpoints don't accept OAuth access tokens: a request with one gets `403` with `code: "forbidden"` and the message `This endpoint isn't available to OAuth apps`.
+* **Admin or owner access** to the podcast. Editors get `403` with `code: "forbidden"`.
+* **A paid plan.** On a free plan, team endpoints return `403` with `code: "forbidden"` and the message `Team management through the API requires a paid plan`.
 
 * Roles that can be assigned: `editor` or `admin`. `owner` is rejected.
 * You cannot change or remove the owner, or yourself.
@@ -61,7 +65,7 @@ Update or remove
 ----------------
 
 * `PATCH /api/:podcast_id/team/:id` with `{ "role": "admin" }`. The `:id` is the team entry's `id`, not `user_id`. Omitting `role` leaves the current role unchanged.
-* `DELETE /api/:podcast_id/team/:id` — returns `204 No Content`.
+* `DELETE /api/:podcast_id/team/:id`: returns `204 No Content`.
 
 ```bash
 curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/team/42" \

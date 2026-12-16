@@ -5,6 +5,13 @@ Replace an [episode](episodes.md)'s chapter list in one request. There is no sin
 
 GET the current list, edit it, then PUT the replacement. Send either `{ "chapters": [...] }` or a raw array. An empty array deletes every non-ad chapter. Omitting the array or sending another type returns `422` without changing existing chapters.
 
+A PUT deletes every non-ad chapter and creates new ones from the request:
+
+* **Chapter images are removed.** The API can't read or set chapter images, so any image added in Buzzsprout is lost. Edit chapters that have images in Buzzsprout instead.
+* **Chapter IDs change.** Every chapter gets a new `id`, even if you send it back unchanged. Don't store chapter IDs between replacements.
+
+Ad chapters are not returned by GET and are kept by PUT.
+
 List chapters
 -------------
 
@@ -56,3 +63,5 @@ Invalid payloads return:
   }
 }
 ```
+
+If the podcast's subscription is suspended, PUT returns `403` with `code: "suspended"`. See [Request and response format](../README.md#request-and-response-format).

@@ -6,8 +6,8 @@ List, inspect, and update podcasts available to the authenticated user. Any memb
 List and show
 -------------
 
-- `GET /api/podcasts` — all podcasts available to the authenticated user
-- `GET /api/podcasts/:id` — one available podcast
+- `GET /api/podcasts`: all podcasts available to the authenticated user
+- `GET /api/podcasts/:id`: one available podcast
 
 These routes do not use a podcast ID before `podcasts`.
 
@@ -72,7 +72,7 @@ curl -sS -X PATCH "https://www.buzzsprout.com/api/podcasts/PODCAST_ID" \
   }'
 ```
 
-Writable fields are `title`, `description`, `keywords`, `author`, `explicit`, `language`, `timezone`, `website_address`, `contact_email`, `category`, `category2`, and `category3`. Write a category as `"Main :: Sub"`; the response splits it into `main_category` and `sub_category` fields.
+Writable fields are `title`, `description`, `keywords`, `author`, `explicit`, `language`, `timezone`, `website_address`, `contact_email`, `category`, `category2`, `category3`, and `artwork_url`. Other fields are ignored without an error, so check the response to confirm a change was saved. `artwork_url` is the exception: it updates after processing, so GET the podcast later to confirm it. Write a category as `"Main :: Sub"`; the response splits it into `main_category` and `sub_category` fields. Send `null` or an empty string to clear `category`, `category2`, or `category3`.
 
 `website_url` and `rss_url` are read-only. After changing `artwork_url`, the update response may still contain the previous image URL while the new artwork is processed. A successful update returns the podcast object shown above.
 
@@ -92,3 +92,5 @@ Validation failures use:
 ```
 
 Editors who attempt an update receive `403` with `code: "forbidden"`.
+
+If the podcast's subscription is suspended, an update returns `403` with `code: "suspended"`. See [Request and response format](../README.md#request-and-response-format).

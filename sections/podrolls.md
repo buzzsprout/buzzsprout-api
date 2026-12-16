@@ -1,7 +1,9 @@
 Podrolls
 ========
 
-Recommended podcasts that appear in your RSS feed. They can be any podcast (not only Buzzsprout). There is no search endpoint—send `guid` and `feed_url` yourself (for example from [Podcast Index](https://podcastindex.org)). 
+Recommended podcasts that appear in your RSS feed. They can be any podcast (not only Buzzsprout). There is no search endpoint. Send `guid` and `feed_url` yourself (for example from [Podcast Index](https://podcastindex.org)).
+
+`guid` is required and must be unique for the podcast. `feed_url` is optional, but include it so apps can find the feed.
 
 * `GET /api/:podcast_id/podrolls`
 * `POST /api/:podcast_id/podrolls`
@@ -40,8 +42,10 @@ Errors
 {
   "error": {
     "code": "invalid",
-    "message": "Feed url can't be blank",
-    "param": "feed_url"
+    "message": "Guid has already been taken",
+    "param": "guid"
   }
 }
 ```
+
+That error comes back with `422` on create. A PATCH that sets a `guid` another podroll already uses currently returns `500` instead.
