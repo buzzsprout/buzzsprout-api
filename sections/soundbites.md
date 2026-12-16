@@ -1,7 +1,7 @@
 Soundbites
 ==========
 
-Create a short video clip from processed [episode](episodes.md) audio. The clip uses the episode's artwork, or the podcast's artwork if the episode has none. This endpoint does not accept a custom image.
+Create a short video clip from processed [episode](episodes.md) audio. The clip uses the episode's artwork, or the podcast's artwork if the episode has none. This endpoint does not accept a custom image, but an image already uploaded for the soundbite in Buzzsprout is still used for the artwork-only layout.
 
 * `POST /api/:podcast_id/episodes/:episode_id/soundbite` returns `202 Accepted`. Each episode has one soundbite. Posting again replaces its settings and renders a new clip.
 * `GET /api/:podcast_id/episodes/:episode_id/soundbite` returns the saved configuration and `creating_video` status, or `404` before a soundbite exists.
@@ -40,9 +40,9 @@ Response:
 }
 ```
 
-In the response, `artwork` is `"episode"` for the text and artwork layout and `"podcast"` for the artwork-only layout. Both use the episode's artwork, or the podcast's if the episode has none.
+In the response, `artwork` is `"episode"` for the text and artwork layout and `"podcast"` for the artwork-only layout. Both use the episode's artwork, or the podcast's if the episode has none. The artwork-only layout uses an image uploaded for the soundbite in Buzzsprout instead, when there is one.
 
-The API does not return a rendered video.  When a GET shows creating_video as false, the clip is ready to view in Buzzsprout.
+The API does not return a rendered video. When a GET shows `creating_video` as false, rendering has stopped. The clip is usually ready to view in Buzzsprout, but it may be missing if rendering failed, for example because of an unknown `aspect_ratio`.
 
 Errors
 ------

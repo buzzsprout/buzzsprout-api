@@ -106,6 +106,7 @@ Upload your own transcript file when you want to replace the public transcript. 
 * Returns `201 Created` and the JSON object above.
 * Missing `transcript_file` or `transcript_format` returns `400 Bad Request`.
 * A file that cannot be parsed for the given format returns `422` with `code: "invalid"` and `param: "transcript_file"`.
+* An empty file, or one with no transcript text, also returns `422`, and the existing transcript stays.
 * On a free plan, returns `403` with `code: "forbidden"` unless the episode already has an uploaded transcript file, which you can replace.
 * Returns `403` with `code: "suspended"` if the podcast's subscription is suspended.
 
