@@ -3,7 +3,7 @@ Brand affiliations
 
 Sponsor and affiliate links for a podcast. Create them on the show, then assign them to [episodes](episodes.md). Assigned links are appended to the episode description in RSS.
 
-`artwork` is an optional image file on create or update (multipart form field alongside the other attributes).
+`artwork` is an optional image file on create or update (multipart form field alongside the other attributes). PNG, GIF, JPEG, and WebP images from 100 bytes to 15 MB are accepted. Check `artwork_url` in the response: an invalid image is not saved, and no error is returned.
 
 List and create
 ---------------
@@ -50,8 +50,8 @@ Deleting a brand affiliation also removes it from **every** episode. Prefer epis
 Assign to an episode
 --------------------
 
-* `POST /api/:podcast_id/episodes/:episode_id/brand_affiliations` with `{ "brand_affiliation_id": 123 }` — returns `201 Created` and the brand affiliation object.
-* `DELETE /api/:podcast_id/episodes/:episode_id/brand_affiliations/:id` — unassigns without deleting the affiliation. Returns `204 No Content`.
+* `POST /api/:podcast_id/episodes/:episode_id/brand_affiliations` with `{ "brand_affiliation_id": 123 }`: returns `201 Created` and the brand affiliation object.
+* `DELETE /api/:podcast_id/episodes/:episode_id/brand_affiliations/:id`: unassigns without deleting the affiliation. Returns `204 No Content`.
 
 ```bash
 curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID/brand_affiliations" \

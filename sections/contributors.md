@@ -1,7 +1,7 @@
 Contributors
 ============
 
-Contributors are on-show credits (Host, Co-Host, Producer, Editor, Guest). They are not [team](team.md) members and do not get a Buzzsprout login. Create a contributor on the podcast first, then assign that contributor to [episodes](episodes.md).
+Contributors are on-show credits, such as Host, Co-Host, Producer, Editor, or Guest. They are not [team](team.md) members and do not get a Buzzsprout login. Create a contributor on the podcast first, then assign that contributor to [episodes](episodes.md).
 
 `bio` is an HTML string. The 1000-character limit counts the HTML, including tags.
 
@@ -25,7 +25,7 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/contributors" \
   }'
 ```
 
-Roles may be sent as `Guest` or `guest`. The response uses the canonical label (`Host`, `Co-Host`, `Producer`, `Editor`, `Guest`). Create returns `201 Created`.
+The standard roles are `Host`, `Co-Host`, `Producer`, `Editor`, and `Guest`. Send them in any case (`Guest` or `guest`). The response uses the label shown here. You can also send a custom role such as `Sound Designer`. Custom roles come back as a lowercase slug (`sound-designer`), and the list puts them after the standard roles. Create returns `201 Created`.
 
 ```json
 {
@@ -68,8 +68,8 @@ For a new contributor, use `POST /api/:podcast_id/contributors` and include fiel
 Assign to an episode
 --------------------
 
-* `POST /api/:podcast_id/episodes/:episode_id/contributors` with `{ "contributor_id": 123 }` — returns `201 Created` and the contributor object.
-* `DELETE /api/:podcast_id/episodes/:episode_id/contributors/:id` — unassigns without deleting the contributor. Returns `204 No Content`.
+* `POST /api/:podcast_id/episodes/:episode_id/contributors` with `{ "contributor_id": 123 }`: returns `201 Created` and the contributor object.
+* `DELETE /api/:podcast_id/episodes/:episode_id/contributors/:id`: unassigns without deleting the contributor. Returns `204 No Content`.
 
 ```bash
 curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID/contributors" \

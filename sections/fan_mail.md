@@ -3,11 +3,11 @@ Fan mail
 
 Inbound listener messages. You cannot create fan mail or send an SMS reply through this API.
 
-* `GET /api/:podcast_id/fan_mail` — unblocked messages, newest first
-* `GET /api/:podcast_id/fan_mail/:id` — also marks the thread as read
-* `PATCH /api/:podcast_id/fan_mail/:id` with `{ "published": true }` or `{ "published": false }`
+* `GET /api/:podcast_id/fan_mail`: unblocked messages, newest first
+* `GET /api/:podcast_id/fan_mail/:id` also marks the thread as read. The response may still say `"status": "unread"`. Fetch the message again to see the updated status.
+* `PATCH /api/:podcast_id/fan_mail/:id` with `{ "published": true }` or `{ "published": false }`. `published` is required. A PATCH without it unpublishes the message. Publishing always records the current time as `published_at`.
 * `POST /api/:podcast_id/fan_mail/:id/read`
-* `POST /api/:podcast_id/fan_mail/:id/block` — blocks this sender
+* `POST /api/:podcast_id/fan_mail/:id/block`: blocks this sender
 
 ```bash
 curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/fan_mail/FAN_MAIL_ID" \
@@ -29,7 +29,7 @@ curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/fan_mail/FAN_MAIL_I
   "city": "Atlanta",
   "state": "GA",
   "country": "US",
-  "created_at": "2026-09-01T15:04:05.000Z",
+  "created_at": "2026-09-01T11:04:05.000-04:00",
   "published_at": null,
   "message_type": "TextMessage"
 }
