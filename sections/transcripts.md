@@ -106,7 +106,7 @@ Upload your own transcript file when you want to replace the public transcript. 
 * Returns `201 Created` and the JSON object above.
 * Missing `transcript_file` or `transcript_format` returns `400 Bad Request`.
 * A file that cannot be parsed for the given format returns `422` with `code: "invalid"` and `param: "transcript_file"`.
-* An empty file, or one with no transcript text, also returns `422`, and the existing transcript stays.
+* An empty file, an SRT file with no transcript text, or a JSON file with no segments also returns `422`, and the existing transcript stays.
 * On a free plan, returns `403` with `code: "forbidden"` unless the episode already has an uploaded transcript file, which you can replace.
 * Returns `403` with `code: "suspended"` if the podcast's subscription is suspended.
 
@@ -173,7 +173,7 @@ The `json` format is Descript's JSON export: an object with a `segments` array. 
 }
 ```
 
-* `startTime` (seconds) and `body` (the segment text) are needed on every segment. The upload doesn't check them, so a segment without them is saved as is and can break the transcript.
+* Every segment needs a numeric `startTime` in seconds and a nonblank `body`. Validate both before uploading because the API currently accepts some segments with missing or blank values.
 * `endTime` (seconds) and `speaker` are optional. Note the camelCase names.
 * Each segment must be an object.
 * Other fields are ignored.
