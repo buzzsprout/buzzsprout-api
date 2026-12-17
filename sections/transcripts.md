@@ -150,6 +150,8 @@ Follow these rules when creating an SRT file:
 
 An invalid cue causes the upload to return `422 Unprocessable Entity`, so validate the entire file before uploading it.
 
+Some exporters write negative start times, either with a leading minus (`-00:00:01,500`) or as negative milliseconds (`00:00:00,-12`). The API clamps a negative start time to `00:00:00,000` and leaves the cue's end time and all later cues unchanged. A negative end time is rejected with `422`.
+
 #### JSON file format
 
 The `json` format is Descript's JSON export: an object with a `segments` array. It is not the high-fidelity segment array shown above.
@@ -173,7 +175,7 @@ The `json` format is Descript's JSON export: an object with a `segments` array. 
 }
 ```
 
-* Every segment needs a numeric `startTime` in seconds and a nonblank `body`. Validate both before uploading because the API currently accepts some segments with missing or blank values.
+* Every segment needs a `startTime` that is a finite, nonnegative number of seconds (`0` is valid) and a `body` that is a nonblank string. If any segment fails these checks, the upload returns `422` and the existing transcript stays.
 * `endTime` (seconds) and `speaker` are optional. Note the camelCase names.
 * Each segment must be an object.
 * Other fields are ignored.
