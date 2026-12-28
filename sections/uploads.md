@@ -3,7 +3,9 @@ Upload audio or video
 
 Attach audio or video to an [episode](episodes.md). Create the episode first, then follow the three steps below.
 
-This is the preferred way to add or replace media. Completing the upload is what attaches the file to the episode. If you skip that step, the episode has no media. After encoding finishes, you can add [chapters](chapters.md), [contributors](contributors.md), etc.
+This is the preferred way to add media or replace an audio-only episode's audio. Once an episode has a video, its media can't be replaced with audio or another video unless video encoding failed. Upload the new file as a new episode instead.
+
+Completing the upload is what attaches the file to the episode. If you skip that step, the new file isn't attached. After encoding finishes, you can add [chapters](chapters.md), [contributors](contributors.md), etc.
 
 Workflow
 --------
@@ -12,7 +14,7 @@ Workflow
 2. **PUT** the exact file bytes to the returned URL(s). Do not send the Buzzsprout `Authorization` header on those requests.
 3. **Complete** the upload so Buzzsprout attaches the file and starts encoding.
 
-After complete, encoding runs asynchronously. Poll `GET /api/:podcast_id/episodes/:id` until `duration` is a positive integer (and, for video, `media_type` is `"video"`). `duration` is `-1` or `null` while a new episode is processing. If you replace media on an episode that already has audio, the old `duration` stays until the new file is processed.
+After complete, encoding runs asynchronously. Poll `GET /api/:podcast_id/episodes/:id` until `duration` is a positive integer (and, for video, `media_type` is `"video"`). `duration` is `-1` or `null` while a new episode is processing. If you upload a new file to an audio-only episode, the old `duration` stays until the new file is processed.
 
 Start an upload
 ---------------
@@ -46,7 +48,7 @@ Complete the upload
 - `POST /api/:podcast_id/episodes/:episode_id/uploads/:upload_id/complete`
 - Returns `200 OK` with the episode
 
-URL-encode `upload_id` if it contains special characters. After a successful complete, poll the episode until encoding finishes. Wait for `duration` to be a positive integer (and, for video, `media_type` to be `"video"`). `duration` is `-1` or `null` while a new episode is processing. If you replace media on an episode that already has audio, the old `duration` stays until the new file is processed.
+URL-encode `upload_id` if it contains special characters. After a successful complete, poll the episode until encoding finishes. Wait for `duration` to be a positive integer (and, for video, `media_type` to be `"video"`). `duration` is `-1` or `null` while a new episode is processing. If you upload a new file to an audio-only episode, the old `duration` stays until the new file is processed.
 
 Large files (multipart)
 -----------------------
@@ -268,5 +270,8 @@ Common codes and params:
 | Could not process the uploaded object | `upload_failed` |
 | Subscription suspended, or out of upload time on a plan without overage | `forbidden` |
 | Complete before any bytes were uploaded | `invalid` (no `param`) |
+| Start or complete on an episode that already has a video (unless its encoding failed) | `invalid` (no `param`) |
+
+When the episode already has a video, `error.message` is `"This episode already has a video, so its file can't be replaced. Upload the new file as a new episode."`.
 
 An unknown upload id returns `404` with an empty body.

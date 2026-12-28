@@ -86,7 +86,7 @@ Field notes
 - `episode_type`: `full`, `trailer`, or `bonus`.
 - `inactive_at`: set when an episode is removed from the active library. It is not the same as unpublishing; use `"private": true` to unpublish.
 - `explicit`: defaults to `false` on create. On update, leave it out to keep the current value. A blank value is treated as `false`.
-- `media_type`: `"audio"` or `"video"`.
+- `media_type`: `"audio"` or `"video"`. While video encoding is pending or in progress, `media_type` is still `"audio"`, but the file can't be replaced.
 - `video_thumbnail_url`: for video episodes, a direct `https://storage.buzzsprout.com/...` URL for the 16:9 poster when available; otherwise `null`. Distinct from `artwork_url`, which is the square cover art.
 
 Update or unpublish
@@ -112,7 +112,7 @@ curl -sS -X PATCH "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID
 Media and artwork
 -----------------
 
-Prefer [Upload audio or video](uploads.md) to attach or replace media. Create the episode first, then start → PUT → complete; without **complete**, the episode has no media.
+Prefer [Upload audio or video](uploads.md) to attach media or replace an audio-only episode's audio. Once an episode has a video, you can't replace its media unless video encoding failed. Create the episode first, then start → PUT → complete; without **complete**, the episode has no media.
 
 Episode JSON does not currently include a playable video stream URL.
 
@@ -156,6 +156,14 @@ curl -sS "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID" \
 ### Deprecated audio fields
 
 `audio_url` (Buzzsprout fetches a remote file) and `audio_file` (sent on the episode create/update request) still work for existing integrations, but new work should use the upload endpoints. Sending `audio_file` through create/update is deprecated: those responses include a `Deprecation` header and a `warning` object. The legacy-only `email_user_after_audio_processed` flag applies to that older audio path, not to the upload endpoints.
+
+On a video episode, sending `audio_file` or `audio_url` on PATCH or PUT returns `400` unless video encoding failed:
+
+```json
+{
+  "base": ["This episode already has a video, so its file can't be replaced. Upload the new file as a new episode."]
+}
+```
 
 Errors
 ------
