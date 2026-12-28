@@ -98,6 +98,8 @@ Any other field is refused with a tool error.
 | `import_episode_artwork` | Set an episode's artwork from a public image link. | `podcast_id`, `episode_id`, `request_id`, `url`, `filename`, `content_type` | Yes |
 | `get_episode_processing_status` | Check whether an episode's media, transcript, and artwork are ready. | `podcast_id`, `episode_id` | No |
 
+You can replace an audio-only episode's audio. Once an episode has a video, `start_episode_upload`, `complete_episode_upload`, and `import_episode_media` refuse a new file with a tool error. Upload the new file as a new episode. If `get_episode_processing_status` reports `media.video_status` as `"failed"`, you can start a new upload or import on the same episode.
+
 #### What `update_episode` can change
 
 Send `podcast_id`, `episode_id`, and at least one of these fields. Only the fields sent change. The second column is the field's name on the episode's page in Buzzsprout.
