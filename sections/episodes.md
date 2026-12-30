@@ -50,6 +50,23 @@ Both return the episode representation. The list endpoint returns an array.
 }
 ```
 
+### Avoid reloading an unchanged list
+
+The list endpoint returns every episode, newest first. If you keep a copy, save the response's `ETag` header and send it back as `If-None-Match` on the next request:
+
+```bash
+curl -i "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
+  -H "Authorization: Token token=YOUR_API_TOKEN" \
+  -H "User-Agent: ExamplePodcastClient/1.0" \
+  -H "Accept: application/json" \
+  -H 'If-None-Match: W/"SAVED_ETAG"'
+```
+
+- `304 Not Modified` with an empty body: no episodes were added or edited, so keep using your copy.
+- `200 OK`: something changed. The body is the full list, with a new `ETag` to save.
+
+Use `ETag` rather than `Last-Modified` for this list. New downloads change `Last-Modified` but not the `ETag`, so a `304` doesn't mean `total_downloads` is current. To get current download counts, leave out `If-None-Match`.
+
 Create
 ------
 
